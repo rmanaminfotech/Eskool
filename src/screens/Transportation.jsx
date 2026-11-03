@@ -5,13 +5,11 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  ActivityIndicator,
 } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
 import { BottomNavigator } from '../navigation/BottomNavigator';
-import CommonHeader from '../components/CommonHeader';
+import SchoolBanner from '../components/SchoolBanner';
 import { Linking } from 'react-native';
 import { colors } from '../utils/colors';
 import { getAuthContext } from '../services/appStorage';
@@ -20,7 +18,6 @@ import FullScreenLoader from '../components/FullScreenLoader';
 const Transportation = () => {
   const navigation = useNavigation();
   const [transportData, setTransportData] = useState(null);
-  const [student, setStudent] = useState(null);
   const [loading, setLoading] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [masterData, setMasterData] = useState(null);
@@ -45,14 +42,6 @@ const Transportation = () => {
       const masterRes = await studentApi.get('master.php');
       if (masterRes?.data?.length > 0) {
         setMasterData(masterRes.data[0]);
-      }
-
-      const profileRes = await studentApi.post('profile_detail.php', {
-        studentid: studentId,
-      });
-
-      if (profileRes?.data?.status === true) {
-        setStudent(profileRes.data.data);
       }
 
       const response = await studentApi.post('transport_details.php', {
@@ -115,11 +104,7 @@ return (
     <FullScreenLoader visible={loading} />
 
     <>
-      <CommonHeader
-        student={student}
-        navigation={navigation}
-        showNotification={true}
-      />
+      <SchoolBanner navigation={navigation} />
 
       {!transportData ? (
         <View style={styles.noTransportContainer}>

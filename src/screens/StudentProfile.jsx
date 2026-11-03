@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Image, Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
+import { useNavigation } from '@react-navigation/native';
 import { BottomNavigator } from '../navigation/BottomNavigator';
 import { fetchStudentProfileDetail } from '../services/studentApi';
 import { studentimageapi } from './Api';
 import FullScreenLoader from '../components/FullScreenLoader';
+import SchoolBanner from '../components/SchoolBanner';
 
 const formatDate = date => {
   if (!date) return '-';
@@ -14,6 +15,7 @@ const formatDate = date => {
 };
 
 export default function StudentProfile() {
+  const navigation = useNavigation();
   const [student, setStudent] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -44,8 +46,8 @@ export default function StudentProfile() {
     <View style={styles.screen}>
       <FullScreenLoader visible={loading} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-        <LinearGradient colors={['#ff9d12', '#ffc442', '#fff7de']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.hero}>
-          <View style={styles.heroCurve} />
+        <SchoolBanner navigation={navigation} />
+        <View style={styles.profileStudentCard}>
           <View style={styles.heroProfile}>
             <View style={styles.photoRing}>
               <Image source={photoSource} style={styles.photo} />
@@ -58,8 +60,7 @@ export default function StudentProfile() {
               <Text style={styles.heroDetail}>Father's Name - {student?.faname || '-'}</Text>
             </View>
           </View>
-          <Image source={require('../assets/images/logo.png')} style={styles.heroLogo} />
-        </LinearGradient>
+        </View>
 
         <ProfileSection title="Basic Information" icon="▣" iconColor="#ef9709" iconBackground="#fff0bd" rightLabel={`Session ${student?.session || '-'}`}>
           <ProfileRow icon="♙" iconBackground="#e4f1ff" iconColor="#1884ef" label="Gender" value={student?.gender} />
@@ -121,6 +122,7 @@ function Badge({ symbol, color, background, large }) {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#f8fbff' },
   content: { paddingBottom: 80 },
+  profileStudentCard: { minHeight: 104, marginHorizontal: 16, marginTop: -16, padding: 12, borderRadius: 23, backgroundColor: '#fff', elevation: 6, shadowColor: '#2e527e', shadowOpacity: 0.15, shadowRadius: 16, shadowOffset: { width: 0, height: 7 } },
   hero: { height: 184, overflow: 'hidden', paddingHorizontal: 22, paddingTop: 38, position: 'relative' },
   heroCurve: { position: 'absolute', right: -48, top: -89, width: 288, height: 218, borderRadius: 150, backgroundColor: 'rgba(255,255,255,0.62)' },
   heroProfile: { flexDirection: 'row', alignItems: 'center', zIndex: 1 },

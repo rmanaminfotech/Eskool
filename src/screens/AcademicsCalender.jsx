@@ -10,7 +10,7 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
 import { studentApi, fetchStudentProfileDetail } from '../services/studentApi';
-import CommonHeader from '../components/CommonHeader';
+import SchoolBanner from '../components/SchoolBanner';
 import FullScreenLoader from '../components/FullScreenLoader';
 import { BottomNavigator } from '../navigation/BottomNavigator';
 import { colors } from '../utils/colors';
@@ -366,11 +366,7 @@ const renderCalendarView = () => {
     <View style={styles.container}>
       <FullScreenLoader visible={loading} />
 
-      <CommonHeader
-        student={student}
-        navigation={navigation}
-        showNotification={true}
-      />
+      <SchoolBanner navigation={navigation} />
 
       <View style={styles.titleContainer}>
         <Text style={styles.screenTitle}>Academics Calendar</Text>

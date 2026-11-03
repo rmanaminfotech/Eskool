@@ -1,18 +1,16 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { BottomNavigator } from '../navigation/BottomNavigator';
 import { fetchStudentProfileDetail, studentApi } from '../services/studentApi';
 import { studentimageapi } from './Api';
 import FullScreenLoader from '../components/FullScreenLoader';
+import SchoolBanner from '../components/SchoolBanner';
 
 const noticeArt = require('../assets/icons/dashboard-notice.png');
 const eventArt = require('../assets/icons/dashboard-homework.png');
 const holidayArt = require('../assets/icons/calender.png');
-const schoolLogo = require('../assets/images/logo.png');
 const defaultAvatar = require('../assets/images/student-avatar-illustration.png');
-const bell = require('../assets/icons/notification-bell.png');
 
 const formatDate = value => {
   if (!value) return '-';
@@ -106,15 +104,13 @@ export default function Notice() {
       <FlatList
         data={notices} renderItem={renderNotice} keyExtractor={item => item.nb_id} showsVerticalScrollIndicator={false} contentContainerStyle={styles.listContent}
         ListHeaderComponent={<>
-          <LinearGradient colors={['#ffbd31', '#ffe49b', '#fffaf0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.studentHero}>
-            <View style={styles.heroWhiteBlob} />
-            <Image source={student?.photo_name ? { uri: `${studentimageapi}${student.photo_name}` } : defaultAvatar} style={styles.avatar} />
-            <View style={styles.studentCopy}><Text numberOfLines={1} style={styles.studentName}>{student?.trainees_name || 'Student'}</Text><Text style={styles.studentLine}>ID - {student?.sl_id || student?.admission_no || '-'}</Text><Text numberOfLines={1} style={styles.studentLine}>Class - {student?.class_name || '-'}</Text><Text style={styles.studentLine}>Roll - {student?.roll_no || '-'}</Text><Text numberOfLines={1} style={styles.studentLine}>Father's Name - {student?.father_name || '-'}</Text></View>
-            <Image source={schoolLogo} style={styles.schoolLogo} resizeMode="contain" />
-            <TouchableOpacity style={styles.bellButton} onPress={() => navigation.navigate('Notification')}><Image source={bell} style={styles.bell} /></TouchableOpacity>
-          </LinearGradient>
+          <SchoolBanner navigation={navigation} />
+          <View style={styles.noticeStudentCard}>
+            <Image source={student?.photo_name ? { uri: `${studentimageapi}${student.photo_name}` } : defaultAvatar} style={styles.noticeAvatar} />
+            <View style={styles.noticeStudentCopy}><Text numberOfLines={1} style={styles.noticeStudentName}>{student?.trainees_name || 'Student'}</Text><Text style={styles.noticeStudentLine}>Class: {student?.class_name || '-'}</Text><Text style={styles.noticeStudentLine}>Roll No: {student?.roll_no || student?.inst_meritrollno || '-'}</Text></View>
+          </View>
           <View style={styles.boardCard}>
-            <View style={styles.boardHeading}><View style={styles.boardArt}><Image source={noticeArt} style={styles.boardIcon} /></View><View style={styles.boardTitleBox}><Text style={styles.boardTitle}>Notice Board</Text><Text style={styles.boardSubtitle}>Latest updates from school</Text></View></View>
+            <View style={styles.boardHeading}><View style={styles.boardArt}><Image source={noticeArt} style={styles.boardIcon} /></View><View style={styles.boardTitleBox}><Text style={styles.boardSubtitle}>Latest updates from school</Text></View></View>
           </View>
         </>}
         ListEmptyComponent={!loading ? <Text style={styles.emptyText}>No notices available.</Text> : null}
@@ -126,6 +122,11 @@ export default function Notice() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#f6fbff' }, listContent: { paddingBottom: 74 },
+  noticeStudentCard: { minHeight: 96, marginHorizontal: 16, marginTop: -16, borderRadius: 23, padding: 12, flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', elevation: 6, shadowColor: '#2e527e', shadowOpacity: 0.15, shadowRadius: 16, shadowOffset: { width: 0, height: 7 } },
+  noticeAvatar: { width: 70, height: 70, borderRadius: 35, backgroundColor: '#d7edff' },
+  noticeStudentCopy: { flex: 1, marginLeft: 13 },
+  noticeStudentName: { color: '#0d2458', fontSize: 19, fontWeight: '900' },
+  noticeStudentLine: { color: '#0d2458', fontSize: 12, fontWeight: '600', marginTop: 5 },
   // Keep the compact reference banner: the old 253dp height left a large empty area above the Notice Board.
   studentHero: { height: 200, overflow: 'hidden', borderBottomLeftRadius: 27, borderBottomRightRadius: 27 },
   heroWhiteBlob: { position: 'absolute', width: 250, height: 240, borderRadius: 125, backgroundColor: 'rgba(255,255,255,0.65)', top: -106, right: -37 },
@@ -137,7 +138,7 @@ const styles = StyleSheet.create({
   bellButton: { position: 'absolute', right: 15, top: 23, width: 49, height: 49, borderRadius: 25, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', elevation: 5 },
   // The PNG has transparent edges, so it is intentionally larger than its white button.
   bell: { width: 50, height: 50, resizeMode: 'contain' },
-  boardCard: { marginHorizontal: 13, marginTop: -13, padding: 18, paddingBottom: 16, borderRadius: 26, backgroundColor: '#fff', elevation: 4, shadowColor: '#23314b', shadowOpacity: 0.1, shadowRadius: 15, shadowOffset: { width: 0, height: 5 } },
-  boardHeading: { flexDirection: 'row', alignItems: 'center' }, boardArt: { width: 72, height: 72, borderRadius: 36, backgroundColor: '#fff5e8', alignItems: 'center', justifyContent: 'center' }, boardIcon: { width: 50, height: 50, resizeMode: 'contain', transform: [{ scale: 1.35 }] }, boardTitleBox: { flex: 1, marginLeft: 12 }, boardTitle: { color: '#101b4b', fontSize: 24, fontWeight: '900' }, boardSubtitle: { color: '#68738b', fontSize: 15, marginTop: 3 },
-  noticeRow: { minHeight: 101, marginHorizontal: 13, marginTop: 12, paddingHorizontal: 17, borderRadius: 21, backgroundColor: '#fff', flexDirection: 'row', alignItems: 'center', elevation: 2, shadowColor: '#20324c', shadowOpacity: 0.08, shadowRadius: 9, shadowOffset: { width: 0, height: 3 } }, featuredRow: { backgroundColor: '#eef8ff' }, rowArt: { width: 61, height: 61, borderRadius: 31, backgroundColor: '#fff5e8', alignItems: 'center', justifyContent: 'center' }, rowImage: { width: 43, height: 43, resizeMode: 'contain', transform: [{ scale: 1.32 }] }, rowCopy: { flex: 1, marginLeft: 15, marginRight: 5 }, rowTitle: { color: '#101b4b', fontSize: 17, fontWeight: '900' }, rowDate: { color: '#6b7791', fontSize: 14, marginTop: 6, fontWeight: '500' }, typePill: { minWidth: 73, paddingHorizontal: 10, paddingVertical: 9, borderRadius: 19, alignItems: 'center' }, typeText: { fontSize: 12, fontWeight: '900' }, chevron: { color: '#7d8495', fontSize: 43, fontWeight: '300', lineHeight: 43, marginLeft: 8, marginTop: -3 }, newBadge: { position: 'absolute', top: 7, right: 20, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 9, backgroundColor: '#ffd35e', zIndex: 2 }, newBadgeText: { color: '#6b4700', fontSize: 8, fontWeight: '900', letterSpacing: 0.5 }, emptyText: { textAlign: 'center', color: '#778198', fontSize: 15, fontWeight: '700', marginTop: 40 }, bottomNav: { position: 'absolute', bottom: 0, left: 0, right: 0 },
+  boardCard: { marginHorizontal: 13, marginTop: 14, padding: 18, paddingBottom: 16, borderRadius: 26, backgroundColor: '#fff', elevation: 4, shadowColor: '#23314b', shadowOpacity: 0.1, shadowRadius: 15, shadowOffset: { width: 0, height: 5 } },
+  boardHeading: { flexDirection: 'row', alignItems: 'center' }, boardArt: { width: 72, height: 72, borderRadius: 36, backgroundColor: '#fff5e8', alignItems: 'center', justifyContent: 'center' }, boardIcon: { width: 50, height: 50, resizeMode: 'contain', transform: [{ scale: 1.35 }] }, boardTitleBox: { flex: 1, marginLeft: 12 }, boardSubtitle: { color: '#101b4b', fontSize: 17, fontWeight: '900' },
+  noticeRow: { minHeight: 78, marginHorizontal: 13, marginTop: 8, paddingHorizontal: 12, borderRadius: 17, backgroundColor: '#fff', flexDirection: 'row', alignItems: 'center', elevation: 2, shadowColor: '#20324c', shadowOpacity: 0.08, shadowRadius: 9, shadowOffset: { width: 0, height: 3 } }, featuredRow: { backgroundColor: '#eef8ff' }, rowArt: { width: 45, height: 45, borderRadius: 23, backgroundColor: '#fff5e8', alignItems: 'center', justifyContent: 'center' }, rowImage: { width: 32, height: 32, resizeMode: 'contain', transform: [{ scale: 1.25 }] }, rowCopy: { flex: 1, marginLeft: 10, marginRight: 4 }, rowTitle: { color: '#101b4b', fontSize: 14, fontWeight: '900' }, rowDate: { color: '#101b4b', fontSize: 11, marginTop: 3, fontWeight: '700' }, typePill: { minWidth: 59, paddingHorizontal: 7, paddingVertical: 6, borderRadius: 14, alignItems: 'center' }, typeText: { fontSize: 9.5, fontWeight: '900' }, chevron: { color: '#7d8495', fontSize: 31, fontWeight: '300', lineHeight: 31, marginLeft: 5, marginTop: -2 }, newBadge: { position: 'absolute', top: 5, right: 14, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 7, backgroundColor: '#ffd35e', zIndex: 2 }, newBadgeText: { color: '#6b4700', fontSize: 7, fontWeight: '900', letterSpacing: 0.4 }, emptyText: { textAlign: 'center', color: '#778198', fontSize: 15, fontWeight: '700', marginTop: 40 }, bottomNav: { position: 'absolute', bottom: 0, left: 0, right: 0 },
 });

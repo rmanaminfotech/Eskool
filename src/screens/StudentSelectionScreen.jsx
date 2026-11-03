@@ -5,7 +5,6 @@ import {
   TouchableOpacity,
   FlatList,
   StyleSheet,
-  StatusBar,
   Image,
 } from "react-native";
 import AppAlertModal from "../components/AppAlertModal";
@@ -14,6 +13,7 @@ import Icon from "react-native-vector-icons/Ionicons";
 import { studentimageapi } from "./Api";
 import { colors } from "../utils/colors";
 import { syncNotificationTokenForStudent } from "../services/notificationToken";
+import SchoolBanner from '../components/SchoolBanner';
 export function StudentSelectionScreen({ navigation }) {
 
   const [children, setChildren] = useState([]);
@@ -92,6 +92,8 @@ const renderItem = ({ item }) => (
 return (
   <View style={styles.container}>
 
+    <SchoolBanner navigation={navigation} showNotification={false} />
+
     {/* Header */}
     <View style={styles.headerContainer}>
       <View style={styles.headerRow}>
@@ -150,13 +152,13 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.backgroundcolor,
-    paddingHorizontal: 20,
-    paddingTop: 50,
   },
 
   /* HEADER */
   headerContainer: {
-    marginBottom: 25,
+    marginTop: 16,
+    marginHorizontal: 20,
+    marginBottom: 18,
   },
 
   headerRow: {
@@ -180,6 +182,7 @@ const styles = StyleSheet.create({
   /* LIST */
   listContent: {
     paddingBottom: 200,
+    paddingHorizontal: 20,
   },
 
   /* CARD */

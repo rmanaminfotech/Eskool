@@ -4,16 +4,12 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  TouchableOpacity,
-  ActivityIndicator
+  TouchableOpacity
 } from 'react-native';
 import { BottomNavigator } from '../navigation/BottomNavigator';
-import { useEffect, } from 'react';
 import { useNavigation } from '@react-navigation/native';
-import CommonHeader from '../components/CommonHeader';
+import SchoolBanner from '../components/SchoolBanner';
 import { colors } from '../utils/colors';
-import { fetchStudentProfileDetail } from '../services/studentApi';
-import FullScreenLoader from '../components/FullScreenLoader';
 const FAQ_DATA = [
   {
     category: 'Admission',
@@ -58,49 +54,11 @@ const FAQ_DATA = [
 
 const Faq = () => {
   const navigation = useNavigation();
-const [student, setStudent] = useState(null);
   const [openQuestion, setOpenQuestion] = useState(null);
-  const [loading, setLoading] = useState(false);
-
-useEffect(() => {
-  fetchProfile();
-}, []);
-
-const fetchProfile = async () => {
-  try {
-    setLoading(true);
-
-    const startTime = Date.now();
-
-    const profileData = await fetchStudentProfileDetail();
-    if (profileData) {
-      setStudent(profileData);
-    }
-
-    const elapsed = Date.now() - startTime;
-    const remainingTime = 1000 - elapsed;
-
-    if (remainingTime > 0) {
-      await new Promise(resolve => {
-        setTimeout(() => resolve(), remainingTime);
-      });
-    }
-
-  } catch (error) {
-    console.log('Profile API Error:', error);
-  } finally {
-    setLoading(false);
-  }
-};
   return (
     <View style={styles.container}>
- <FullScreenLoader visible={loading} />
   <>
-    <CommonHeader
-  student={student}
-  navigation={navigation}
-  showNotification={true}
-/>
+    <SchoolBanner navigation={navigation}/>
  {/* <View style={styles.titleContainer}>
       <Text style={styles.screenTitle}>FAQ's</Text>
     </View> */}

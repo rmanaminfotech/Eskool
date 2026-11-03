@@ -1,9 +1,9 @@
 import React from 'react';
 import { Alert, Image, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
 import RNFS from 'react-native-fs';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import Pdf from 'react-native-pdf';
+import SchoolBanner from '../components/SchoolBanner';
 
 const displayDate = value => {
   if (!value) return '-';
@@ -56,23 +56,13 @@ export default function NoticeDetails({ navigation, route }) {
   return (
     <View style={styles.screen}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-        <LinearGradient colors={['#ffc342', '#ffdf89', '#fff9ed']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.hero}>
-          <View style={styles.heroGlow} />
-          <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-            <View style={styles.backArrow}>
-              <View style={styles.arrowShaft} />
-              <View style={[styles.arrowHead, styles.arrowHeadTop]} />
-              <View style={[styles.arrowHead, styles.arrowHeadBottom]} />
-            </View>
-          </TouchableOpacity>
-          <Text style={styles.heroTitle}>Notice Details</Text>
-        </LinearGradient>
+        <SchoolBanner navigation={navigation} showBack onBack={() => navigation.goBack()} />
 
         <View style={styles.noticeSummary}>
           <View style={styles.summaryGlow} />
           <Image source={require('../assets/icons/dashboard-notice.png')} style={styles.noticeIcon} />
-          <View style={styles.summaryText}>
-            <Text numberOfLines={1} style={styles.noticeTitle}>{notice.nb_title || 'Notice'}</Text>
+            <View style={styles.summaryText}>
+            <Text numberOfLines={1} style={styles.noticeTitle}>{notice.nb_title && notice.nb_title.trim().toLowerCase() !== 'notice' ? notice.nb_title : 'Notice Detail'}</Text>
             <Text style={styles.noticeDate}>{displayDate(notice.nb_date)}</Text>
             <View style={styles.category}><Text style={styles.categoryText}>{notice.category || 'General'}</Text></View>
           </View>
@@ -116,14 +106,14 @@ const styles = StyleSheet.create({
   arrowHeadTop: { top: 5, transform: [{ rotate: '-45deg' }] },
   arrowHeadBottom: { top: 13, transform: [{ rotate: '45deg' }] },
   heroTitle: { position: 'absolute', left: 104, top: 46, color: '#101e4a', fontSize: 22, fontWeight: '900' },
-  noticeSummary: { minHeight: 112, marginHorizontal: 8, marginTop: -3, paddingHorizontal: 21, paddingVertical: 16, borderRadius: 23, backgroundColor: '#fff', flexDirection: 'row', alignItems: 'center', overflow: 'hidden', elevation: 4, shadowColor: '#213653', shadowOpacity: 0.1, shadowRadius: 14, shadowOffset: { width: 0, height: 5 } },
+  noticeSummary: { minHeight: 82, marginHorizontal: 12, marginTop: 12, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18, backgroundColor: '#fff', flexDirection: 'row', alignItems: 'center', overflow: 'hidden', elevation: 4, shadowColor: '#213653', shadowOpacity: 0.1, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
   summaryGlow: { position: 'absolute', width: 190, height: 150, borderRadius: 90, right: -40, top: -40, backgroundColor: '#f5faff' },
-  noticeIcon: { width: 58, height: 58, resizeMode: 'contain', transform: [{ scale: 1.4 }] },
-  summaryText: { flex: 1, marginLeft: 20, zIndex: 1 },
-  noticeTitle: { color: '#101e4a', fontSize: 21, fontWeight: '900' },
-  noticeDate: { color: '#69748b', fontSize: 16, marginTop: 5 },
-  category: { alignSelf: 'flex-start', marginTop: 9, paddingVertical: 6, paddingHorizontal: 15, borderRadius: 16, backgroundColor: '#ffe0e9' },
-  categoryText: { color: '#ed315c', fontSize: 12, fontWeight: '800' },
+  noticeIcon: { width: 42, height: 42, resizeMode: 'contain', transform: [{ scale: 1.25 }] },
+  summaryText: { flex: 1, marginLeft: 12, zIndex: 1, flexDirection: 'row', alignItems: 'center' },
+  noticeTitle: { flex: 1, color: '#101e4a', fontSize: 14, fontWeight: '900', marginRight: 7 },
+  noticeDate: { color: '#101e4a', fontSize: 10, fontWeight: '700', marginRight: 7 },
+  category: { paddingVertical: 4, paddingHorizontal: 8, borderRadius: 13, backgroundColor: '#ffe0e9' },
+  categoryText: { color: '#ed315c', fontSize: 8.5, fontWeight: '800' },
   messageCard: { marginHorizontal: 12, marginTop: 12, padding: 24, borderRadius: 23, backgroundColor: '#fff', elevation: 3, shadowColor: '#213653', shadowOpacity: 0.08, shadowRadius: 13, shadowOffset: { width: 0, height: 4 } },
   pdfMessageCard: { padding: 0, overflow: 'hidden' },
   message: { color: '#151b32', fontSize: 17, lineHeight: 28, fontWeight: '500' },

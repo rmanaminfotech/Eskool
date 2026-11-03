@@ -20,7 +20,7 @@ import {
    BackHandler,
 } from 'react-native';
 
-import { useFocusEffect, useIsFocused, useNavigation } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomNavigator } from '../navigation/BottomNavigator';
@@ -32,7 +32,7 @@ import { colors } from '../utils/colors';
 import FullScreenLoader from '../components/FullScreenLoader';
 import { attachmentimages, studentapi } from './Api';
 import LinearGradient from 'react-native-linear-gradient';
-import { studentimageapi } from './Api';
+import SchoolBanner from '../components/SchoolBanner';
 
 const WA_BG = '#ece5dd';
 const BUBBLE_OUT = '#dcf8c6';
@@ -370,79 +370,6 @@ const initialAlert = {
   iconName: 'log-out-outline',
   iconColor: '#e74c3c',
 };
-
-/** Landing header is deliberately local to Messages so the reference treatment
- * does not alter the headers used by the rest of the app. */
-function MessageLandingHeader({ student, navigation }) {
-  const insets = useSafeAreaInsets();
-  const [count, setCount] = useState(0);
-
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-      (async () => {
-        try {
-          const { studentId } = await getAuthContext();
-          if (!studentId) return;
-          const res = await studentApi.post('today_notification.php', {
-            student_id: studentId,
-          });
-          if (active && res?.data?.status) setCount(res.data.count || 0);
-        } catch (error) {
-          console.log('Message notification count error:', error);
-        }
-      })();
-      return () => {
-        active = false;
-      };
-    }, []),
-  );
-
-  return (
-    <LinearGradient
-      colors={['#ff9800', '#ffbe18', '#fff04b']}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={[styles.messageHeader, { paddingTop: insets.top + 10 }]}
-    >
-      <View style={styles.headerGlowLeft} />
-      <View style={styles.headerGlowRight} />
-      <View style={styles.messageHeaderRow}>
-        <View style={styles.messageStudentPhotoWrap}>
-          <Image
-            source={
-              student?.photo_name
-                ? { uri: `${studentimageapi}${student.photo_name}` }
-                : require('../assets/icons/avatar.png')
-            }
-            style={styles.messageStudentPhoto}
-            resizeMode="cover"
-          />
-        </View>
-        <View style={styles.messageHeaderText}>
-          <Text style={styles.messageStudentName} numberOfLines={1}>
-            {student?.trainees_name || '-'}
-          </Text>
-          <Text style={styles.messageStudentClass} numberOfLines={1}>
-            Class: {student?.class_name || '-'}
-          </Text>
-        </View>
-        <TouchableOpacity
-          style={styles.messageNotificationBtn}
-          onPress={() => navigation.navigate('Notification')}
-          activeOpacity={0.8}
-        >
-          <Icon name="notifications-outline" size={33} color="#07133f" />
-          {count > 0 ? (
-            <View style={styles.messageBadge}>
-              <Text style={styles.messageBadgeText}>{count > 9 ? '9+' : count}</Text>
-            </View>
-          ) : null}
-        </TouchableOpacity>
-      </View>
-    </LinearGradient>
-  );
-}
 
 /**
  * Chat thread + composer. Separate component so parent `Message` keeps a short,
@@ -1001,7 +928,7 @@ const Message = () => {
           <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
             <View style={{ flex: 1 }}>
               <StatusBar barStyle="dark-content" translucent backgroundColor="transparent" />
-              <MessageLandingHeader student={student} navigation={navigation} />
+              <SchoolBanner navigation={navigation} />
 
               <ScrollView
                 style={{ flex: 1 }}
