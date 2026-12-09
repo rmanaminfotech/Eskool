@@ -8,18 +8,19 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
+  Image,
 } from "react-native";
 import AppAlertModal from "../components/AppAlertModal";
 import { colors } from "../utils/colors";
 import { persistLoginSession, setSelectedStudent } from "../services/appStorage";
 import { studentApi } from "../services/studentApi";
 import { syncNotificationTokenForStudent } from "../services/notificationToken";
+import LinearGradient from "react-native-linear-gradient";
 
 export function VerifyOtpScreen({ navigation, route }) {
 
   const [otp, setOtp] = useState(["", "", "", ""]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
   const [alertVisible, setAlertVisible] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
 
@@ -29,6 +30,9 @@ export function VerifyOtpScreen({ navigation, route }) {
   const inputs = useRef([]);
 
   const parentPhone = route?.params?.phone;
+  const maskedPhone = parentPhone
+    ? `+91-XXXXX-X${parentPhone.slice(-4)}`
+    : "+91-XXXXX-XXXX";
 
   // ================= TIMER =================
   useEffect(() => {
@@ -71,7 +75,6 @@ export function VerifyOtpScreen({ navigation, route }) {
 
     try {
       setLoading(true);
-      setError("");
       const response = await studentApi.post("verifyotp.php", {
         otp: finalOtp,
       });
@@ -160,57 +163,80 @@ export function VerifyOtpScreen({ navigation, route }) {
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
-      <View style={styles.card}>
-        <Text style={styles.title}>Verify OTP</Text>
-        <Text style={styles.subtitle}>
-          Enter the 4-digit code sent to your mobile number
-        </Text>
+      <View style={styles.content}>
+        <View style={styles.otpIntro}>
+          <Text style={styles.otpIntroEyebrow}>ACCOUNT SECURITY</Text>
+          <Text style={styles.otpIntroTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+            Verify your mobile number
+          </Text>
+          <Text style={styles.otpIntroSubtitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+            Enter the one-time passcode to continue securely.
+          </Text>
+        </View>
 
-        <View style={styles.otpContainer}>
-          {otp.map((digit, index) => (
-            <TextInput
-              key={index}
-              ref={(ref) => { inputs.current[index] = ref; }}
-              style={styles.otpBox}
-              keyboardType="number-pad"
-              maxLength={1}
-              value={digit}
-              onChangeText={(text) => handleChange(text, index)}
-              onKeyPress={(e) => handleKeyPress(e, index)}
-              returnKeyType="done"
+        <View style={styles.card}>
+          <View style={styles.cardHeader}>
+            <Image
+              source={require("../assets/images/reference_cap_icon.jpg")}
+              style={styles.capIcon}
             />
-          ))}
-        </View>
+            <Text style={styles.title}>Verify OTP</Text>
+          </View>
+          <Text style={styles.subtitle}>
+            OTP sent on mobile <Text style={styles.phoneNumber}>{maskedPhone}</Text>
+          </Text>
 
-        {/* ===== TIMER / RESEND SECTION ===== */}
-        <View style={styles.resendContainer}>
-          {timer > 0 ? (
-            <Text style={styles.timerText}>
-              Didn’t get OTP? Resend in {timer}s
-            </Text>
-          ) : (
-            <TouchableOpacity onPress={resendOtp} disabled={resending}>
-              <Text style={styles.resendText}>
-                {resending ? "Sending..." : "Send OTP Again"}
+          <View style={styles.otpContainer}>
+            {otp.map((digit, index) => (
+              <TextInput
+                key={index}
+                ref={(ref) => { inputs.current[index] = ref; }}
+                style={styles.otpBox}
+                keyboardType="number-pad"
+                maxLength={1}
+                value={digit}
+                onChangeText={(text) => handleChange(text, index)}
+                onKeyPress={(e) => handleKeyPress(e, index)}
+                returnKeyType="done"
+              />
+            ))}
+          </View>
+
+          <View style={styles.resendContainer}>
+            {timer > 0 ? (
+              <Text style={styles.timerText}>
+                Didn’t get OTP? Resend in {timer}s
               </Text>
-            </TouchableOpacity>
-          )}
-        </View>
+            ) : (
+              <TouchableOpacity onPress={resendOtp} disabled={resending}>
+                <Text style={styles.resendText}>
+                  {resending ? "Sending..." : "Resend OTP"}
+                </Text>
+              </TouchableOpacity>
+            )}
+          </View>
 
-        <TouchableOpacity
-          style={[styles.button, isDisabled && styles.disabledButton]}
-          onPress={verifyOtp}
-          disabled={isDisabled}
-          activeOpacity={0.8}
-        >
-          {loading ? (
-            <ActivityIndicator color={colors.white} />
-          ) : (
-            <Text style={styles.buttonText}>Verify</Text>
-          )}
-        </TouchableOpacity>
+          <TouchableOpacity
+            onPress={verifyOtp}
+            disabled={isDisabled}
+            activeOpacity={0.8}
+          >
+            <LinearGradient
+              colors={isDisabled ? ["#c7cbd2", "#aeb4bd"] : ["#ffad23", "#f67608"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.button}
+            >
+              {loading ? (
+                <ActivityIndicator color={colors.white} />
+              ) : (
+                <Text style={styles.buttonText}>Verify</Text>
+              )}
+            </LinearGradient>
+          </TouchableOpacity>
+        </View>
       </View>
 
       <AppAlertModal
@@ -229,50 +255,91 @@ export function VerifyOtpScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.backgroundcolor,
-    justifyContent: "center",
-    paddingHorizontal: 20,
+    backgroundColor: "#fffaf3",
+  },
+  content: {
+    flex: 1,
+    justifyContent: "space-between",
+    paddingTop: 70,
+    paddingBottom: 30,
+  },
+  otpIntro: {
+    paddingHorizontal: 30,
+  },
+  otpIntroEyebrow: {
+    color: "#ed830d",
+    fontSize: 12,
+    fontWeight: "800",
+    letterSpacing: 1.2,
+    marginBottom: 10,
+  },
+  otpIntroTitle: {
+    color: "#102b55",
+    fontSize: 25,
+    fontWeight: "800",
+    lineHeight: 31,
+  },
+  otpIntroSubtitle: {
+    color: "#667287",
+    fontSize: 13,
+    lineHeight: 18,
+    marginTop: 9,
   },
   card: {
     backgroundColor: colors.white,
-    padding: 25,
-    borderRadius: 20,
-    elevation: 5,
-    shadowColor: colors.black,
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
+    marginHorizontal: 12,
+    paddingHorizontal: 16,
+    paddingTop: 20,
+    paddingBottom: 20,
+    borderRadius: 24,
+    elevation: 7,
+    shadowColor: "#26364f",
+    shadowOffset: { width: 0, height: 7 },
+    shadowOpacity: 0.12,
+    shadowRadius: 17,
   },
+  cardHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 9,
+  },
+  capIcon: { width: 39, height: 39 },
   title: {
-    fontSize: 22,
-    fontWeight: "700",
-    textAlign: "center",
-    marginBottom: 5,
-    color: colors.black,
+    fontSize: 23,
+    fontWeight: "800",
+    color: "#102b55",
   },
   subtitle: {
     textAlign: "center",
-    color: colors.subtitle,
-    marginBottom: 25,
+    color: "#798397",
+    fontSize: 14,
+    marginTop: 5,
+    marginBottom: 18,
+  },
+  phoneNumber: {
+    color: "#102b55",
+    fontWeight: "700",
   },
   otpContainer: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginBottom: 15,
+    marginBottom: 14,
   },
   otpBox: {
-    width: 60,
-    height: 60,
+    width: 56,
+    height: 52,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 15,
+    borderColor: "#dce1e8",
+    borderRadius: 12,
     textAlign: "center",
     fontSize: 22,
     fontWeight: "600",
-    backgroundColor: colors.lightgray,
+    backgroundColor: colors.white,
   },
   resendContainer: {
     alignItems: "center",
-    marginBottom: 20,
+    marginBottom: 15,
   },
   timerText: {
     color: colors.placeholder,
@@ -284,13 +351,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   button: {
-    backgroundColor: colors.orange,
-    paddingVertical: 15,
-    borderRadius: 15,
+    minHeight: 54,
+    borderRadius: 14,
     alignItems: "center",
-  },
-  disabledButton: {
-    backgroundColor: colors.gray,
+    justifyContent: "center",
   },
   buttonText: {
     color: colors.white,
